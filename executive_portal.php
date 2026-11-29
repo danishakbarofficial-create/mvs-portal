@@ -379,13 +379,24 @@ $user = Auth::requireLogin(['executive']);
            =================================================================== -->
       <div class="tab-content" id="tab-projects-dash">
         <div class="action-bar" style="margin-bottom: 20px;">
-          <div class="action-left">
+          <div class="action-left" style="display:flex; flex-wrap:wrap; align-items:center; gap:16px;">
+            <label style="font-size:0.82rem;font-weight:600;color:var(--color-text-secondary);display:flex;align-items:center;gap:10px;">
+              <span>Select Project Manager:</span>
+              <select id="dashProjectManagerSelect" onchange="onProjectManagerFilterChange()" style="width:220px;">
+                <option value="">All Project Managers</option>
+              </select>
+            </label>
             <label style="font-size:0.82rem;font-weight:600;color:var(--color-text-secondary);display:flex;align-items:center;gap:10px;">
               <span>Select Project:</span>
-              <select id="dashProjectSelect" onchange="loadDashboardMetrics(this.value)" style="width:360px;">
+              <select id="dashProjectSelect" onchange="loadProjectsDashboardFiltered()" style="width:320px;">
                 <option value="All Projects">All Projects</option>
               </select>
             </label>
+          </div>
+          <div class="action-right">
+            <button type="button" class="btn btn-secondary" onclick="resetProjectsDashboardFilters()" style="padding:7px 14px;font-size:0.8rem;">
+              &#8635; Reset Filters
+            </button>
           </div>
         </div>
 
@@ -781,6 +792,9 @@ $user = Auth::requireLogin(['executive']);
       let params = new URLSearchParams();
       if (isFiltered) params.append('project_name', projectName);
 
+      const pm = document.getElementById('dashProjectManagerSelect')?.value || '';
+      if (pm && pm !== 'All Project Managers') params.append('project_manager', pm);
+
       const rep = document.getElementById('dashSalesPersonSelect')?.value;
       const status = document.getElementById('dashSalesStatusSelect')?.value;
       const client = document.getElementById('dashSalesClientSelect')?.value;
@@ -799,14 +813,43 @@ $user = Auth::requireLogin(['executive']);
         if (data.projects_dashboard) {
           renderProjectsDashboard(data.projects_dashboard);
         }
-        if (document.getElementById('dashProjectSelect') && document.getElementById('dashProjectSelect').options.length <= 1) {
-          populateProjectSelector(data.projects_list);
+        if (document.getElementById('dashProjectSelect') && data.projects_list) {
+          populateProjectSelector(data.projects_list, projectName);
         }
+        populateProjectManagerSelector(data.project_managers);
         populatePipelineFilterOptions(data);
       }
     } catch (err) {
       console.error(err);
     }
+  }
+
+  function populateProjectManagerSelector(list) {
+    const pmSel = document.getElementById('dashProjectManagerSelect');
+    if (pmSel && pmSel.options.length <= 1 && Array.isArray(list)) {
+      list.forEach(pm => {
+        const opt = document.createElement('option');
+        opt.value = pm;
+        opt.textContent = pm;
+        pmSel.appendChild(opt);
+      });
+    }
+  }
+
+  function onProjectManagerFilterChange() {
+    const projSel = document.getElementById('dashProjectSelect');
+    if (projSel) projSel.value = 'All Projects';
+    loadDashboardMetrics('All Projects');
+  }
+
+  function loadProjectsDashboardFiltered() {
+    loadDashboardMetrics(document.getElementById('dashProjectSelect')?.value || 'All Projects');
+  }
+
+  function resetProjectsDashboardFilters() {
+    if (document.getElementById('dashProjectManagerSelect')) document.getElementById('dashProjectManagerSelect').value = '';
+    if (document.getElementById('dashProjectSelect')) document.getElementById('dashProjectSelect').value = 'All Projects';
+    loadDashboardMetrics('All Projects');
   }
 
   function populatePipelineFilterOptions(data) {
@@ -852,9 +895,15 @@ $user = Auth::requireLogin(['executive']);
     loadSalesDashboardFiltered();
   }
 
-  function populateProjectSelector(list) {
+  function populateProjectSelector(list, selectedProject = 'All Projects') {
     const sel = document.getElementById('dashProjectSelect');
+    if (!sel || !Array.isArray(list)) return;
     sel.innerHTML = list.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+    if (selectedProject && list.includes(selectedProject)) {
+      sel.value = selectedProject;
+    } else {
+      sel.value = list[0] || 'All Projects';
+    }
   }
 
   function renderSalesDashboard(s) {

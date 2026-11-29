@@ -9,6 +9,7 @@
  */
 
 require_once __DIR__ . '/../auth.php';
+require_once __DIR__ . '/../db.php';
 
 $targetType = isset($_GET['type']) ? strtolower(trim($_GET['type'])) : 'all';
 
@@ -21,7 +22,6 @@ if ($targetType === 'pipelines') {
     $currentUser = Auth::requireLogin(['admin', 'executive']);
 }
 
-$dbPath = __DIR__ . '/../data/mvs_sales.sqlite';
 $templatePath = __DIR__ . '/../Project_Tracking_Report Asayil v4.xlsx';
 
 if (!file_exists($templatePath)) {
@@ -30,16 +30,27 @@ if (!file_exists($templatePath)) {
 }
 
 try {
-    $pdo = new PDO('sqlite:' . $dbPath);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = Database::getConnection();
 
-    // Fetch live pipeline records
-    $stmt = $pdo->query("SELECT * FROM v4_pipeline ORDER BY COALESCE(row_no, id) ASC, id ASC");
-    $pipelineRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Fetch live pipeline records (scoped for sales reps)
+    if ($currentUser['role'] === 'sales') {
+        $stmt = $pdo->prepare("SELECT * FROM v4_pipeline WHERE (LOWER(TRIM(sales_person)) = LOWER(TRIM(?)) OR LOWER(TRIM(sales_person)) = LOWER(TRIM(?))) ORDER BY COALESCE(row_no, id) ASC, id ASC");
+        $stmt->execute([$currentUser['name'], $currentUser['username']]);
+        $pipelineRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } else {
+        $stmt = $pdo->query("SELECT * FROM v4_pipeline ORDER BY COALESCE(row_no, id) ASC, id ASC");
+        $pipelineRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-    // Fetch live project records
-    $stmt = $pdo->query("SELECT * FROM v4_projects ORDER BY COALESCE(row_no, id) ASC, id ASC");
-    $projectsRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Fetch live project records (scoped for PMs)
+    if ($currentUser['role'] === 'pm') {
+        $stmt = $pdo->prepare("SELECT * FROM v4_projects WHERE (LOWER(TRIM(project_manager)) = LOWER(TRIM(?)) OR LOWER(TRIM(project_manager)) = LOWER(TRIM(?)) OR project_manager IS NULL OR project_manager = '') ORDER BY COALESCE(row_no, id) ASC, id ASC");
+        $stmt->execute([$currentUser['name'], $currentUser['username']]);
+        $projectsRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } else {
+        $stmt = $pdo->query("SELECT * FROM v4_projects ORDER BY COALESCE(row_no, id) ASC, id ASC");
+        $projectsRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 } catch (Exception $e) {
     http_response_code(500);
     die("Database query error: " . htmlspecialchars($e->getMessage()));

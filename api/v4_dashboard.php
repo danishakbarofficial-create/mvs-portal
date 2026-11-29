@@ -283,6 +283,13 @@ if ($user['role'] !== 'sales') {
         $projectParams[] = $user['username'];
     }
 
+    $selectedProjectManager = trim($_GET['project_manager'] ?? '');
+    $hasPmFilter = (!$isPm && $selectedProjectManager !== '' && $selectedProjectManager !== 'All Project Managers');
+    if ($hasPmFilter) {
+        $projectConditions[] = "LOWER(TRIM(project_manager)) = LOWER(TRIM(?))";
+        $projectParams[] = $selectedProjectManager;
+    }
+
     $selectedProject = $_GET['project_name'] ?? null;
     if ($selectedProject && $selectedProject !== 'All Projects' && $selectedProject !== 'All My Projects' && $selectedProject !== 'Company-Wide (All Projects)' && $selectedProject !== 'Company-Wide Projects') {
         $projectConditions[] = "project_name = ?";
@@ -351,6 +358,10 @@ if ($user['role'] !== 'sales') {
             $pstParams[] = $user['name'];
             $pstParams[] = $user['username'];
         }
+        if ($hasPmFilter) {
+            $pstConditions[] = "LOWER(TRIM(project_manager)) = LOWER(TRIM(?))";
+            $pstParams[] = $selectedProjectManager;
+        }
         if ($selectedProject && $selectedProject !== 'All Projects' && $selectedProject !== 'All My Projects' && $selectedProject !== 'Company-Wide (All Projects)' && $selectedProject !== 'Company-Wide Projects') {
             $pstConditions[] = "project_name = ?";
             $pstParams[] = $selectedProject;
@@ -390,6 +401,10 @@ if ($user['role'] !== 'sales') {
             $istConditions[] = "(LOWER(TRIM(project_manager)) = LOWER(TRIM(?)) OR LOWER(TRIM(project_manager)) = LOWER(TRIM(?)) OR project_manager IS NULL OR project_manager = '')";
             $istParams[] = $user['name'];
             $istParams[] = $user['username'];
+        }
+        if ($hasPmFilter) {
+            $istConditions[] = "LOWER(TRIM(project_manager)) = LOWER(TRIM(?))";
+            $istParams[] = $selectedProjectManager;
         }
         if ($selectedProject && $selectedProject !== 'All Projects' && $selectedProject !== 'All My Projects' && $selectedProject !== 'Company-Wide (All Projects)' && $selectedProject !== 'Company-Wide Projects') {
             $istConditions[] = "project_name = ?";
@@ -457,6 +472,11 @@ if ($user['role'] !== 'sales') {
         $stmtPl->execute([$user['name'], $user['username']]);
         $projectsList = $stmtPl->fetchAll(PDO::FETCH_COLUMN);
         array_unshift($projectsList, 'All My Projects');
+    } elseif ($hasPmFilter) {
+        $stmtPl = $pdo->prepare("SELECT DISTINCT project_name FROM v4_projects WHERE LOWER(TRIM(project_manager)) = LOWER(TRIM(?)) AND project_name IS NOT NULL AND project_name != '' ORDER BY project_name ASC");
+        $stmtPl->execute([$selectedProjectManager]);
+        $projectsList = $stmtPl->fetchAll(PDO::FETCH_COLUMN);
+        array_unshift($projectsList, 'All Projects');
     } else {
         $projectsList = $pdo->query("SELECT DISTINCT project_name FROM v4_projects WHERE project_name IS NOT NULL AND project_name != '' ORDER BY project_name ASC")->fetchAll(PDO::FETCH_COLUMN);
         array_unshift($projectsList, 'All Projects');
@@ -478,6 +498,9 @@ if ($user['role'] !== 'sales') {
     if ($isPm) {
         $pmSql .= " WHERE (LOWER(TRIM(project_manager)) = LOWER(TRIM(?)) OR LOWER(TRIM(project_manager)) = LOWER(TRIM(?)) OR project_manager IS NULL OR project_manager = '')";
         $pmParams = [$user['name'], $user['username']];
+    } elseif ($hasPmFilter) {
+        $pmSql .= " WHERE LOWER(TRIM(project_manager)) = LOWER(TRIM(?))";
+        $pmParams = [$selectedProjectManager];
     }
     $pmSql .= " GROUP BY project_manager ORDER BY total_milestone_val DESC";
     $stmt = $pdo->prepare($pmSql);
@@ -492,6 +515,8 @@ if ($user['role'] !== 'sales') {
     $pmListToDisplay = [];
     if ($isPm) {
         $pmListToDisplay = [$user['name']];
+    } elseif ($hasPmFilter) {
+        $pmListToDisplay = [$selectedProjectManager];
     } else {
         $stmtPms = $pdo->query("SELECT item_value FROM v4_lists WHERE category = 'Project Manager' ORDER BY display_order ASC, id ASC");
         $pmListToDisplay = $stmtPms->fetchAll(PDO::FETCH_COLUMN);
@@ -598,6 +623,9 @@ $salesPeopleList = $salesPeopleStmt->fetchAll(PDO::FETCH_COLUMN);
 $clientsStmt = $pdo->query("SELECT DISTINCT client FROM v4_pipeline WHERE client IS NOT NULL AND TRIM(client) != '' ORDER BY client ASC");
 $clientsList = $clientsStmt->fetchAll(PDO::FETCH_COLUMN);
 
+$pmListStmt = $pdo->query("SELECT DISTINCT TRIM(project_manager) FROM v4_projects WHERE project_manager IS NOT NULL AND TRIM(project_manager) != '' ORDER BY TRIM(project_manager) ASC");
+$projectManagersList = $pmListStmt->fetchAll(PDO::FETCH_COLUMN);
+
 echo json_encode([
     'success' => true,
     'user' => [
@@ -607,6 +635,7 @@ echo json_encode([
     'sales_dashboard' => $salesMetrics,
     'projects_dashboard' => $projectsMetrics,
     'projects_list' => $projectsList,
+    'project_managers' => $projectManagersList,
     'sales_people' => $salesPeopleList,
     'clients_list' => $clientsList,
     'decision_statuses' => $v4Statuses
