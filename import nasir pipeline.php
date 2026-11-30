@@ -1,11 +1,12 @@
 <?php
-// MVS Project Pulse - Safe Import for Nasir (Sales Pipeline Register)
+// MVS Project Pulse - Zero-Duplicate Smart Upsert for Nasir (Sales Pipeline Register)
 require_once __DIR__ . '/db.php';
 header('Content-Type: text/html; charset=utf-8');
 
 $pdo = Database::getConnection();
 $message = '';
 $status = '';
+$updated = 0;
 $inserted = 0;
 
 $rows = [
@@ -27,11 +28,11 @@ $rows = [
         'contact_person' => 'Mr. Ahmad',
         'contact_details' => '592834307',
         'decision_status' => 'On Hold',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
-        'follow_up_date' => null,
+        'follow_up_date' => '2026-12-15',
         'notes' => '',
-        'additional_notes' => "The project is currently on hold from the client's side. I am still following up for further updates."
+        'additional_notes' => 'The project is currently on hold from the client\'s side. I am still following up for further updates.'
     ],
     [
         'excel_no' => 2,
@@ -44,14 +45,14 @@ $rows = [
         'date_received' => '2026-07-01',
         'submission_date' => '2026-06-04',
         'quotation_no' => '1665',
-        'quotation_status' => 'Approved',
+        'quotation_status' => 'Closed',
         'total_sar' => 27600.00,
         'expected_closing' => null,
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Faisal',
         'contact_details' => '534909940',
         'decision_status' => 'Won',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
@@ -68,14 +69,14 @@ $rows = [
         'date_received' => '2026-09-05',
         'submission_date' => '2026-07-27',
         'quotation_no' => '1769',
-        'quotation_status' => 'Approved',
+        'quotation_status' => 'Closed',
         'total_sar' => 8958.50,
         'expected_closing' => null,
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Faisal',
         'contact_details' => '534909940',
         'decision_status' => 'Won',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
@@ -92,14 +93,14 @@ $rows = [
         'date_received' => '2026-09-07',
         'submission_date' => '2026-07-28',
         'quotation_no' => '1809',
-        'quotation_status' => 'Approved',
+        'quotation_status' => 'Closed',
         'total_sar' => 78717.50,
         'expected_closing' => null,
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Faisal',
         'contact_details' => '534909940',
         'decision_status' => 'Won',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
@@ -123,11 +124,11 @@ $rows = [
         'contact_person' => 'Mr.Ikram',
         'contact_details' => '598424345',
         'decision_status' => 'On Hold',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
-        'follow_up_date' => null,
+        'follow_up_date' => '2026-12-25',
         'notes' => '',
-        'additional_notes' => "The project is currently on hold from the client's side. I am still following up for further updates."
+        'additional_notes' => 'The project is currently on hold from the client\'s side. I am still following up for further updates.'
     ],
     [
         'excel_no' => 6,
@@ -147,11 +148,11 @@ $rows = [
         'contact_person' => 'Mr.Bilal',
         'contact_details' => '546612722',
         'decision_status' => 'On Hold',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
-        'additional_notes' => "The project is currently on hold from the client's side. I am still following up for further updates."
+        'additional_notes' => 'The project is currently on hold from the client\'s side. I am still following up for further updates.'
     ],
     [
         'excel_no' => 7,
@@ -164,14 +165,14 @@ $rows = [
         'date_received' => '2026-10-07',
         'submission_date' => '2026-09-27',
         'quotation_no' => '1902',
-        'quotation_status' => 'Approved',
+        'quotation_status' => 'Closed',
         'total_sar' => 86671.31,
         'expected_closing' => null,
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Parwez',
         'contact_details' => '596449134',
         'decision_status' => 'Won',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
@@ -188,14 +189,14 @@ $rows = [
         'date_received' => '2026-10-25',
         'submission_date' => '2026-10-18',
         'quotation_no' => '1962',
-        'quotation_status' => 'Approved',
+        'quotation_status' => 'Closed',
         'total_sar' => 12990.40,
         'expected_closing' => null,
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Parwez',
         'contact_details' => '596449134',
         'decision_status' => 'Won',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
@@ -212,14 +213,14 @@ $rows = [
         'date_received' => '2026-10-28',
         'submission_date' => '2026-10-18',
         'quotation_no' => 'PI # 96',
-        'quotation_status' => 'Approved',
+        'quotation_status' => 'Closed',
         'total_sar' => 10838.75,
         'expected_closing' => null,
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Parwez',
         'contact_details' => '596449134',
         'decision_status' => 'Won',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
@@ -236,14 +237,14 @@ $rows = [
         'date_received' => '2026-11-11',
         'submission_date' => '2026-10-26',
         'quotation_no' => '1982',
-        'quotation_status' => 'Approved',
+        'quotation_status' => 'Closed',
         'total_sar' => 35798.94,
         'expected_closing' => null,
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Parwez',
         'contact_details' => '596449134',
         'decision_status' => 'Won',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
@@ -260,14 +261,14 @@ $rows = [
         'date_received' => '2026-11-09',
         'submission_date' => '2026-10-15',
         'quotation_no' => '2012',
-        'quotation_status' => 'Approved',
+        'quotation_status' => 'Closed',
         'total_sar' => 33540.90,
         'expected_closing' => null,
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Parwez',
         'contact_details' => '596449134',
         'decision_status' => 'Won',
-        'missing_info' => 'None',
+        'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
@@ -291,9 +292,9 @@ $rows = [
         'contact_person' => 'Mr. Zillur Rahman',
         'contact_details' => '510486217',
         'decision_status' => null,
-        'missing_info' => 'None',
-        'next_step' => 'Under client evaluation',
-        'follow_up_date' => null,
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => '2026-12-25',
         'notes' => '',
         'additional_notes' => 'Its still under review.'
     ],
@@ -315,8 +316,8 @@ $rows = [
         'contact_person' => 'Mr. Zillur Rahman',
         'contact_details' => '510486217',
         'decision_status' => 'Won',
-        'missing_info' => 'None',
-        'next_step' => 'Material Delivery',
+        'missing_info' => '',
+        'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
         'additional_notes' => 'Po material is under delivery process.'
@@ -328,7 +329,7 @@ $rows = [
         'client' => 'MME',
         'main_contractor' => 'MME',
         'consultant' => 'NA',
-        'scope_of_work' => 'Tools',
+        'scope_of_work' => 'Viavi Tools, OTDR,Power Meter, Comway Splicing machine Argus test tools',
         'date_received' => '2026-10-27',
         'submission_date' => '2026-10-28',
         'quotation_no' => 'Manaual',
@@ -339,11 +340,11 @@ $rows = [
         'contact_person' => 'Mr. Zillur Rahman',
         'contact_details' => '510486217',
         'decision_status' => null,
-        'missing_info' => 'None',
-        'next_step' => 'Under client technical review',
-        'follow_up_date' => null,
-        'notes' => '',
-        'additional_notes' => 'Its still under review.'
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => '2026-12-26',
+        'notes' => 'As per the feedback received from MME, the tools are expected to be finalized by the end of this week.',
+        'additional_notes' => 'Its still under review with the project team.'
     ],
     [
         'excel_no' => 15,
@@ -363,8 +364,8 @@ $rows = [
         'contact_person' => 'Mr. Zillur Rahman',
         'contact_details' => '510486217',
         'decision_status' => 'Won',
-        'missing_info' => 'None',
-        'next_step' => 'Material Delivery',
+        'missing_info' => '',
+        'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
         'additional_notes' => 'Po material is under delivery process.'
@@ -376,7 +377,7 @@ $rows = [
         'client' => 'Saudi Net Link',
         'main_contractor' => 'Saudi Net Link',
         'consultant' => 'NA',
-        'scope_of_work' => 'Tools',
+        'scope_of_work' => 'Viavi Tools ONA800,MTS 5800 Comayway fiber splicing machine.',
         'date_received' => '2026-10-08',
         'submission_date' => '2026-10-12',
         'quotation_no' => 'Manaual',
@@ -386,9 +387,9 @@ $rows = [
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Abdulellah',
         'contact_details' => '505913122',
-        'decision_status' => null,
-        'missing_info' => 'None',
-        'next_step' => 'Under review',
+        'decision_status' => 'Quotation Submitted',
+        'missing_info' => '',
+        'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
         'additional_notes' => 'Its still under review.'
@@ -404,35 +405,197 @@ $rows = [
         'date_received' => '2026-10-29',
         'submission_date' => '2026-11-03',
         'quotation_no' => '1991',
-        'quotation_status' => null,
-        'total_sar' => 167381.93,
+        'quotation_status' => 'Approved',
+        'total_sar' => 106406.05,
         'expected_closing' => null,
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Zillur Rahman',
         'contact_details' => '510486217',
+        'decision_status' => 'Won',
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => null,
+        'notes' => '',
+        'additional_notes' => 'Payment is under process.'
+    ],
+    [
+        'excel_no' => 18,
+        'sales_person' => 'Nasir',
+        'project_name' => 'Dark Fiber',
+        'client' => 'MOI',
+        'main_contractor' => 'Awtad Al Tameria Contracting',
+        'consultant' => 'NA',
+        'scope_of_work' => 'Viavi Tools, OTDR,Power Meter, Light Source',
+        'date_received' => '2026-11-16',
+        'submission_date' => '2026-11-20',
+        'quotation_no' => 'Manaual',
+        'quotation_status' => null,
+        'total_sar' => 1306963.30,
+        'expected_closing' => null,
+        'quotation_valid_until' => null,
+        'contact_person' => 'Tariq',
+        'contact_details' => '570180445',
         'decision_status' => null,
-        'missing_info' => 'None',
-        'next_step' => 'Under review',
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => '2026-12-15',
+        'notes' => '',
+        'additional_notes' => 'Its still under review. I have request a technical meeting with them.'
+    ],
+    [
+        'excel_no' => 19,
+        'sales_person' => 'Nasir',
+        'project_name' => 'Seven',
+        'client' => 'EEC Emaar Executive',
+        'main_contractor' => 'EEC Emaar Executive',
+        'consultant' => 'NA',
+        'scope_of_work' => 'Rechargeable AGM VRLA Battery',
+        'date_received' => '2026-11-21',
+        'submission_date' => '2026-11-22',
+        'quotation_no' => '2040',
+        'quotation_status' => null,
+        'total_sar' => 7728.00,
+        'expected_closing' => null,
+        'quotation_valid_until' => null,
+        'contact_person' => 'Mr. Parwez',
+        'contact_details' => '596449134',
+        'decision_status' => 'Quotation Submitted',
+        'missing_info' => '',
+        'next_step' => '',
         'follow_up_date' => null,
         'notes' => '',
         'additional_notes' => 'Its still under review.'
+    ],
+    [
+        'excel_no' => 20,
+        'sales_person' => 'Nasir',
+        'project_name' => 'EMERALD Village Residential Compound',
+        'client' => 'EMERALD Village Residential Compound',
+        'main_contractor' => 'EMERALD Village Residential Compound',
+        'consultant' => 'NA',
+        'scope_of_work' => 'Hikvision Bullet Cameras.',
+        'date_received' => '2026-11-21',
+        'submission_date' => '2026-11-26',
+        'quotation_no' => '2050',
+        'quotation_status' => null,
+        'total_sar' => 52820.00,
+        'expected_closing' => null,
+        'quotation_valid_until' => null,
+        'contact_person' => 'Mr.Bilal',
+        'contact_details' => '546612722',
+        'decision_status' => 'Quotation Submitted',
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => null,
+        'notes' => '',
+        'additional_notes' => 'Its still under review.'
+    ],
+    [
+        'excel_no' => 21,
+        'sales_person' => 'Nasir',
+        'project_name' => 'O&M of Telecom systems at Jubail',
+        'client' => 'Royal Commisison',
+        'main_contractor' => 'Seder Group',
+        'consultant' => 'NA',
+        'scope_of_work' => 'Planet Media Converter',
+        'date_received' => '2026-11-22',
+        'submission_date' => '2026-11-24',
+        'quotation_no' => '2055',
+        'quotation_status' => null,
+        'total_sar' => 8050.00,
+        'expected_closing' => null,
+        'quotation_valid_until' => null,
+        'contact_person' => 'Mr. Faisal',
+        'contact_details' => '534909940',
+        'decision_status' => 'Quotation Submitted',
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => null,
+        'notes' => '',
+        'additional_notes' => 'Its still under RC review.'
     ]
 ];
 
-$totalPipelineVal = 0;
+$totalPipelineVal = 0.0;
 foreach ($rows as $r) {
-    $totalPipelineVal += $r['total_sar'];
+    $totalPipelineVal += floatval($r['total_sar']);
+}
+
+/**
+ * Matches an Excel row to an existing Nasir row in v4_pipeline without deleting any records.
+ * Rule 1: Match by unique Quotation No. (excluding Manual/NA placeholders).
+ * Rule 2: For Manual/blank Quotation No., match by Client + Date Received + Amount (with submission date fallback).
+ */
+function findExistingNasirRow(PDO $pdo, array $r): ?int {
+    $qNo = trim((string)($r['quotation_no'] ?? ''));
+    $qLower = strtolower($qNo);
+    $placeholders = ['', 'manaual', 'manual', 'na', 'n/a', '-'];
+
+    if (!in_array($qLower, $placeholders, true)) {
+        $stmt = $pdo->prepare("
+            SELECT id FROM v4_pipeline
+            WHERE LOWER(TRIM(sales_person)) = 'nasir'
+              AND LOWER(TRIM(COALESCE(quotation_no, ''))) = LOWER(TRIM(?))
+            ORDER BY id ASC LIMIT 1
+        ");
+        $stmt->execute([$qNo]);
+        $id = $stmt->fetchColumn();
+        if ($id !== false) {
+            return (int)$id;
+        }
+    }
+
+    $client = trim((string)($r['client'] ?? ''));
+    $dateRec = trim((string)($r['date_received'] ?? ''));
+    $subDate = trim((string)($r['submission_date'] ?? ''));
+    $totalSar = floatval($r['total_sar'] ?? 0);
+
+    // Match manual/blank quotation rows by Client + Date Received + Total SAR
+    $stmt = $pdo->prepare("
+        SELECT id FROM v4_pipeline
+        WHERE LOWER(TRIM(sales_person)) = 'nasir'
+          AND LOWER(TRIM(COALESCE(client, ''))) = LOWER(TRIM(?))
+          AND COALESCE(date_received, '') = ?
+          AND ABS(COALESCE(total_sar, 0) - ?) < 0.05
+        ORDER BY id ASC LIMIT 1
+    ");
+    $stmt->execute([$client, $dateRec, $totalSar]);
+    $id = $stmt->fetchColumn();
+    if ($id !== false) {
+        return (int)$id;
+    }
+
+    // Fallback: match by Client + Date Received + Submission Date + Quotation No. (even if SAR changed)
+    $stmt = $pdo->prepare("
+        SELECT id FROM v4_pipeline
+        WHERE LOWER(TRIM(sales_person)) = 'nasir'
+          AND LOWER(TRIM(COALESCE(client, ''))) = LOWER(TRIM(?))
+          AND COALESCE(date_received, '') = ?
+          AND COALESCE(submission_date, '') = ?
+          AND LOWER(TRIM(COALESCE(quotation_no, ''))) = LOWER(TRIM(?))
+        ORDER BY id ASC LIMIT 1
+    ");
+    $stmt->execute([$client, $dateRec, $subDate, $qNo]);
+    $id = $stmt->fetchColumn();
+    return ($id !== false) ? (int)$id : null;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['confirm'])) {
     try {
-        // Clean Re-Sync: Delete existing records for Nasir so exact sequence and all 17 rows are preserved without any duplicates
-        $delStmt = $pdo->prepare("DELETE FROM v4_pipeline WHERE LOWER(TRIM(sales_person)) = 'nasir'");
-        $delStmt->execute();
+        $pdo->beginTransaction();
 
-        // Calculate starting sequence (preserving overall pipeline sequence)
         $maxRowStmt = $pdo->query("SELECT COALESCE(MAX(row_no), 0) FROM v4_pipeline");
         $baseRowNo = intval($maxRowStmt->fetchColumn());
+
+        $stmtUpdate = $pdo->prepare("
+            UPDATE v4_pipeline SET
+                project_name = ?, client = ?, main_contractor = ?, consultant = ?,
+                scope_of_work = ?, date_received = ?, submission_date = ?, quotation_no = ?,
+                quotation_status = ?, total_sar = ?, expected_closing = ?, quotation_valid_until = ?,
+                contact_person = ?, contact_details = ?, decision_status = ?, missing_info = ?,
+                next_step = ?, follow_up_date = ?, notes = ?, additional_notes = ?
+            WHERE id = ?
+        ");
 
         $stmtInsert = $pdo->prepare("
             INSERT INTO v4_pipeline (
@@ -444,54 +607,113 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['confirm'])) {
         ");
 
         foreach ($rows as $r) {
-            $baseRowNo++;
-            $stmtInsert->execute([
-                $baseRowNo,
-                'Nasir',
-                $r['project_name'],
-                $r['client'],
-                $r['main_contractor'],
-                $r['consultant'],
-                $r['scope_of_work'],
-                $r['date_received'],
-                $r['submission_date'],
-                $r['quotation_no'],
-                $r['quotation_status'],
-                $r['total_sar'],
-                $r['expected_closing'],
-                $r['quotation_valid_until'],
-                $r['contact_person'],
-                $r['contact_details'],
-                $r['decision_status'],
-                $r['missing_info'],
-                $r['next_step'],
-                $r['follow_up_date'],
-                $r['notes'],
-                $r['additional_notes']
-            ]);
-            $inserted++;
+            $existingId = findExistingNasirRow($pdo, $r);
+            if ($existingId !== null) {
+                $stmtUpdate->execute([
+                    $r['project_name'],
+                    $r['client'],
+                    $r['main_contractor'],
+                    $r['consultant'],
+                    $r['scope_of_work'],
+                    $r['date_received'],
+                    $r['submission_date'],
+                    $r['quotation_no'],
+                    $r['quotation_status'],
+                    $r['total_sar'],
+                    $r['expected_closing'],
+                    $r['quotation_valid_until'],
+                    $r['contact_person'],
+                    $r['contact_details'],
+                    $r['decision_status'],
+                    $r['missing_info'],
+                    $r['next_step'],
+                    $r['follow_up_date'],
+                    $r['notes'],
+                    $r['additional_notes'],
+                    $existingId
+                ]);
+                $updated++;
+            } else {
+                $baseRowNo++;
+                $stmtInsert->execute([
+                    $baseRowNo,
+                    'Nasir',
+                    $r['project_name'],
+                    $r['client'],
+                    $r['main_contractor'],
+                    $r['consultant'],
+                    $r['scope_of_work'],
+                    $r['date_received'],
+                    $r['submission_date'],
+                    $r['quotation_no'],
+                    $r['quotation_status'],
+                    $r['total_sar'],
+                    $r['expected_closing'],
+                    $r['quotation_valid_until'],
+                    $r['contact_person'],
+                    $r['contact_details'],
+                    $r['decision_status'],
+                    $r['missing_info'],
+                    $r['next_step'],
+                    $r['follow_up_date'],
+                    $r['notes'],
+                    $r['additional_notes']
+                ]);
+                $inserted++;
+            }
         }
 
+        $pdo->commit();
         $status = 'success';
-        $message = "Kamyabi! Nasir ke tamam 17 records (samet un 4 entries ke jinka Decision Status blank tha) live database me exact sequence ke sath insert ho chuke hain!";
+        $message = "Kamyabi! {$updated} existing records update ho gaye aur {$inserted} new records add ho gaye (bina kisi duplicate ya data deletion ke)!";
     } catch (Exception $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         $status = 'error';
-        $message = "Database error during import: " . $e->getMessage();
+        $message = "Database error during smart upsert: " . $e->getMessage();
     }
+}
+
+// Build Live Dry-Run Preview against current DB state
+$previewRows = [];
+$willUpdateCount = 0;
+$willInsertCount = 0;
+$wonCount = 0;
+$holdCount = 0;
+$subCount = 0;
+$blankCount = 0;
+
+foreach ($rows as $r) {
+    $matchId = findExistingNasirRow($pdo, $r);
+    if ($matchId !== null) {
+        $willUpdateCount++;
+    } else {
+        $willInsertCount++;
+    }
+    $ds = trim((string)($r['decision_status'] ?? ''));
+    if ($ds === 'Won') $wonCount++;
+    elseif ($ds === 'On Hold') $holdCount++;
+    elseif ($ds === 'Quotation Submitted') $subCount++;
+    else $blankCount++;
+
+    $r['_match_id'] = $matchId;
+    $previewRows[] = $r;
 }
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>MVS - Safe Re-Sync: Nasir Sales Pipeline</title>
+  <title>MVS - Zero-Duplicate Smart Upsert: Nasir Sales Pipeline</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background: #F8FAFC; color: #0F172A; padding: 30px 20px; }
-    .card { max-width: 1200px; margin: 0 auto; background: #fff; border-radius: 12px; border: 1px solid #E2E8F0; padding: 32px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+    .card { max-width: 1260px; margin: 0 auto; background: #fff; border-radius: 12px; border: 1px solid #E2E8F0; padding: 32px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
     h1 { font-size: 1.45rem; color: #0F172A; margin-bottom: 6px; font-weight: 800; }
-    p { color: #64748B; font-size: 0.92rem; margin-bottom: 20px; }
-    .stats-bar { display: flex; gap: 24px; background: #F1F5F9; padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; font-size: 0.88rem; flex-wrap: wrap; }
+    p { color: #64748B; font-size: 0.92rem; margin-bottom: 16px; }
+    .safety-note { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 0.86rem; line-height: 1.5; }
+    .stats-bar { display: flex; gap: 22px; background: #F1F5F9; padding: 14px 18px; border-radius: 8px; margin-bottom: 22px; font-size: 0.88rem; flex-wrap: wrap; }
     .stats-bar strong { color: #0284C7; }
     .alert-success { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; font-weight: 600; }
     .alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; font-weight: 600; }
@@ -500,33 +722,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['confirm'])) {
     .btn-primary:hover { background: #059669; }
     .btn-secondary { background: #E2E8F0; color: #334155; margin-left: 10px; }
     table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.82rem; }
-    th, td { padding: 9px 12px; border: 1px solid #E2E8F0; text-align: left; }
+    th, td { padding: 9px 11px; border: 1px solid #E2E8F0; text-align: left; vertical-align: top; }
     th { background: #F8FAFC; font-weight: 700; color: #334155; }
-    .sar { text-align: right; font-family: monospace; font-weight: 600; color: #0F172A; }
-    .badge { padding: 3px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem; display: inline-block; }
+    .sar { text-align: right; font-family: monospace; font-weight: 600; color: #0F172A; white-space: nowrap; }
+    .badge { padding: 3px 8px; border-radius: 4px; font-weight: 600; font-size: 0.74rem; display: inline-block; white-space: nowrap; }
     .badge-won { background: #ECFDF5; color: #059669; }
     .badge-hold { background: #FEF3C7; color: #B45309; }
+    .badge-sub { background: #E0F2FE; color: #0369A1; }
     .badge-blank { background: #F1F5F9; color: #64748B; border: 1px dashed #CBD5E1; }
+    .badge-action-update { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+    .badge-action-insert { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Safe Re-Sync: Nasir Sales Pipeline Register (All 17 Records)</h1>
-    <p>Sales Person: <strong>Nasir</strong> | Source File: <code>MVS PipeLines Tracking Nasir.xlsx</code></p>
+    <h1>Zero-Duplicate Smart Upsert: Nasir Sales Pipeline (21 Records)</h1>
+    <p>Sales Person: <strong>Nasir</strong> | Source File: <code>MVS PipeLines Tracking Nasir new.xlsx</code></p>
+
+    <div class="safety-note">
+      <strong>Safe Sync Strategy (No Delete / No Duplicates):</strong> Ye tool database se koi record delete nahi karta. Existing records ko Quotation No. (aur Manual quotes par Client + Date + Amount) se match karke <strong>in-place UPDATE</strong> karega, aur sirf naye records ko <strong>INSERT</strong> karega. Wael aur baqi reps ka data 100% untouched rahega.
+    </div>
 
     <div class="stats-bar">
-      <div>Total Records: <strong>17 Opportunities</strong></div>
+      <div>Total Excel Rows: <strong><?= count($rows) ?></strong></div>
+      <div>Will Update Existing: <strong style="color:#B45309;"><?= $willUpdateCount ?></strong></div>
+      <div>Will Insert New: <strong style="color:#059669;"><?= $willInsertCount ?></strong></div>
       <div>Total Pipeline Value: <strong><?= number_format($totalPipelineVal, 2) ?> SAR</strong></div>
-      <div>Won Bids: <strong style="color:#059669;">9 Opportunities</strong></div>
-      <div>On Hold: <strong style="color:#B45309;">3 Opportunities</strong></div>
-      <div>No Decision Status: <strong style="color:#64748B;">4 Opportunities (Included!)</strong></div>
-      <div>Sequence Integrity: <strong style="color:#10B981;">100% Sequential</strong></div>
+      <div>Breakdown: <strong style="color:#059669;"><?= $wonCount ?> Won</strong> · <strong style="color:#0369A1;"><?= $subCount ?> Submitted</strong> · <strong style="color:#B45309;"><?= $holdCount ?> On Hold</strong> · <strong style="color:#64748B;"><?= $blankCount ?> Blank</strong></div>
     </div>
 
     <?php if ($status === 'success'): ?>
       <div class="alert-success">&#10003; <?= htmlspecialchars($message) ?></div>
       <div style="margin-bottom: 24px;">
-        <a href="sales_portal.php" class="btn btn-primary">&rarr; Open Sales Portal to View All 17 Opportunities</a>
+        <a href="sales_portal.php" class="btn btn-primary">&rarr; Open Sales Portal</a>
         <a href="executive_portal.php" class="btn btn-secondary">&rarr; Open Executive Command Center</a>
       </div>
     <?php elseif ($status === 'error'): ?>
@@ -534,15 +762,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['confirm'])) {
     <?php endif; ?>
 
     <form method="POST">
-      <button type="submit" class="btn btn-primary">&#10003; Click to Re-Sync All 17 Records (Including 4 With No Status)</button>
+      <button type="submit" class="btn btn-primary">&#10003; Run Safe Smart Upsert (<?= $willUpdateCount ?> Updates, <?= $willInsertCount ?> New Inserts)</button>
       <a href="sales_portal.php" class="btn btn-secondary">&larr; Go to Sales Portal</a>
     </form>
 
-    <h3 style="margin-top: 26px; font-size: 1rem; color: #1E293B;">Complete 17 Opportunities Preview:</h3>
+    <h3 style="margin-top: 26px; font-size: 1rem; color: #1E293B;">Live Dry-Run Preview (Before Running):</h3>
     <table>
       <thead>
         <tr>
           <th>No.</th>
+          <th>Sync Action</th>
           <th>Project / Scope</th>
           <th>Client</th>
           <th>Main Contractor</th>
@@ -550,43 +779,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['confirm'])) {
           <th>Submission Date</th>
           <th style="text-align:right;">Total incl. VAT (SAR)</th>
           <th>Decision Status</th>
-          <th>Contact Person</th>
-          <th>Notes / Updates</th>
+          <th>Follow-up</th>
         </tr>
       </thead>
       <tbody>
-        <?php foreach ($rows as $r): ?>
+        <?php foreach ($previewRows as $r): ?>
           <tr>
             <td><?= $r['excel_no'] ?></td>
             <td>
-              <?php if (!empty($r['project_name'])): ?>
-                <strong><?= htmlspecialchars($r['project_name']) ?></strong><br>
+              <?php if ($r['_match_id'] !== null): ?>
+                <span class="badge badge-action-update">UPDATE (#<?= (int)$r['_match_id'] ?>)</span>
+              <?php else: ?>
+                <span class="badge badge-action-insert">NEW INSERT</span>
               <?php endif; ?>
-              <span style="color:#475569;"><?= htmlspecialchars($r['scope_of_work']) ?></span>
             </td>
-            <td><strong><?= htmlspecialchars($r['client']) ?></strong></td>
-            <td><?= htmlspecialchars($r['main_contractor']) ?></td>
-            <td><code><?= htmlspecialchars($r['quotation_no']) ?></code></td>
+            <td>
+              <strong><?= htmlspecialchars($r['project_name'] ?: $r['scope_of_work']) ?></strong>
+              <?php if ($r['project_name'] && $r['scope_of_work'] !== $r['project_name']): ?>
+                <br><small style="color:#64748B;"><?= htmlspecialchars($r['scope_of_work']) ?></small>
+              <?php endif; ?>
+            </td>
+            <td><?= htmlspecialchars($r['client'] ?: '-') ?></td>
+            <td><small><?= htmlspecialchars($r['main_contractor'] ?: '-') ?></small></td>
+            <td><code><?= htmlspecialchars($r['quotation_no'] ?: '-') ?></code><br><small style="color:#64748B;"><?= htmlspecialchars($r['quotation_status'] ?: '') ?></small></td>
             <td><?= htmlspecialchars($r['submission_date'] ?: '-') ?></td>
             <td class="sar"><?= number_format($r['total_sar'], 2) ?></td>
             <td>
-              <?php if (empty($r['decision_status'])): ?>
-                <span class="badge badge-blank">Not Decided / Blank</span>
-              <?php elseif ($r['decision_status'] === 'Won'): ?>
-                <span class="badge badge-won">Won</span>
-              <?php elseif ($r['decision_status'] === 'On Hold'): ?>
-                <span class="badge badge-hold">On Hold</span>
-              <?php else: ?>
-                <span class="badge" style="background:#EFF6FF; color:#2563EB;"><?= htmlspecialchars($r['decision_status']) ?></span>
-              <?php endif; ?>
+              <?php
+                $ds = trim((string)($r['decision_status'] ?? ''));
+                if ($ds === 'Won') echo '<span class="badge badge-won">Won</span>';
+                elseif ($ds === 'On Hold') echo '<span class="badge badge-hold">On Hold</span>';
+                elseif ($ds === 'Quotation Submitted') echo '<span class="badge badge-sub">Quotation Submitted</span>';
+                elseif ($ds === '') echo '<span class="badge badge-blank">Not Decided</span>';
+                else echo '<span class="badge">' . htmlspecialchars($ds) . '</span>';
+              ?>
             </td>
-            <td>
-              <?= htmlspecialchars($r['contact_person']) ?><br>
-              <small style="color:#64748B;"><?= htmlspecialchars($r['contact_details']) ?></small>
-            </td>
-            <td style="font-size:0.75rem; color:#475569; max-width:240px;">
-              <?= htmlspecialchars($r['additional_notes']) ?>
-            </td>
+            <td><small><?= htmlspecialchars($r['follow_up_date'] ?: '-') ?></small></td>
           </tr>
         <?php endforeach; ?>
       </tbody>
