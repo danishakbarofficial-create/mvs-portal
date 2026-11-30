@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $res = Auth::login($username, $password);
     if ($res['success']) {
-        $role = $res['user']['role'];
+        $role = Auth::normalizeRole($res['user']['role'] ?? '', $res['user']['username'] ?? '');
         if ($role === 'sales') {
             header('Location: sales_portal.php');
         } elseif ($role === 'pm') {

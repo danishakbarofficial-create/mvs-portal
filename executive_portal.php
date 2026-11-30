@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
-$user = Auth::requireLogin(['executive']);
+$user = Auth::requireLogin(['executive', 'admin']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
