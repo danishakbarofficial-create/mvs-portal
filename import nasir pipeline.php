@@ -1,5 +1,5 @@
 <?php
-// MVS Project Pulse - Zero-Duplicate Smart Upsert for Nasir (Sales Pipeline Register)
+// MVS Project Pulse - Diff-Only Smart Sync for Nasir (Sales Pipeline Register)
 require_once __DIR__ . '/db.php';
 header('Content-Type: text/html; charset=utf-8');
 
@@ -8,6 +8,7 @@ $message = '';
 $status = '';
 $updated = 0;
 $inserted = 0;
+$skipped = 0;
 
 $rows = [
     [
@@ -343,7 +344,7 @@ $rows = [
         'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => '2026-12-26',
-        'notes' => 'As per the feedback received from MME, the tools are expected to be finalized by the end of this week.',
+        'notes' => 'As per the feedback received from MME, the tools are still under review and all management is in china they will be back by next week.',
         'additional_notes' => 'Its still under review with the project team.'
     ],
     [
@@ -390,9 +391,9 @@ $rows = [
         'decision_status' => 'Quotation Submitted',
         'missing_info' => '',
         'next_step' => '',
-        'follow_up_date' => null,
+        'follow_up_date' => '2026-12-02',
         'notes' => '',
-        'additional_notes' => 'Its still under review.'
+        'additional_notes' => 'Its still under review. I am following up with them.'
     ],
     [
         'excel_no' => 17,
@@ -439,7 +440,7 @@ $rows = [
         'missing_info' => '',
         'next_step' => '',
         'follow_up_date' => '2026-12-15',
-        'notes' => '',
+        'notes' => 'Its in the bidding Stage.',
         'additional_notes' => 'Its still under review. I have request a technical meeting with them.'
     ],
     [
@@ -510,9 +511,81 @@ $rows = [
         'decision_status' => 'Quotation Submitted',
         'missing_info' => '',
         'next_step' => '',
-        'follow_up_date' => null,
+        'follow_up_date' => '2026-12-15',
         'notes' => '',
         'additional_notes' => 'Its still under RC review.'
+    ],
+    [
+        'excel_no' => 22,
+        'sales_person' => 'Nasir',
+        'project_name' => 'Business Circle',
+        'client' => 'Business Circle',
+        'main_contractor' => 'Business Circle',
+        'consultant' => 'NA',
+        'scope_of_work' => 'OTDR ONA 800 A & MTS  accesseries',
+        'date_received' => '2023-10-12',
+        'submission_date' => '2026-10-18',
+        'quotation_no' => '1967',
+        'quotation_status' => 'Approved',
+        'total_sar' => 133761.23,
+        'expected_closing' => null,
+        'quotation_valid_until' => null,
+        'contact_person' => 'Mr. Farooq Baig',
+        'contact_details' => '531428049',
+        'decision_status' => 'Won',
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => null,
+        'notes' => 'Mr. Salman contact.',
+        'additional_notes' => 'Partial delivered & remaining delivery last week of January.'
+    ],
+    [
+        'excel_no' => 23,
+        'sales_person' => 'Nasir',
+        'project_name' => 'Seven',
+        'client' => 'EEC Emaar Executive',
+        'main_contractor' => 'EEC Emaar Executive',
+        'consultant' => 'NA',
+        'scope_of_work' => 'Out Door Fan Motor',
+        'date_received' => '2023-12-01',
+        'submission_date' => '2023-12-02',
+        'quotation_no' => '2070',
+        'quotation_status' => null,
+        'total_sar' => 11672.50,
+        'expected_closing' => null,
+        'quotation_valid_until' => null,
+        'contact_person' => 'Mr. Parwez',
+        'contact_details' => '596449134',
+        'decision_status' => 'Quotation Submitted',
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => '2026-12-10',
+        'notes' => '',
+        'additional_notes' => 'It is still under peoject review.'
+    ],
+    [
+        'excel_no' => 24,
+        'sales_person' => 'Nasir',
+        'project_name' => 'Seven',
+        'client' => 'EEC Emaar Executive',
+        'main_contractor' => 'EEC Emaar Executive',
+        'consultant' => 'NA',
+        'scope_of_work' => 'Fiber Testing Supervision',
+        'date_received' => '2023-12-02',
+        'submission_date' => '2023-12-03',
+        'quotation_no' => '2075',
+        'quotation_status' => null,
+        'total_sar' => 8050.00,
+        'expected_closing' => null,
+        'quotation_valid_until' => null,
+        'contact_person' => 'Mr. Parwez',
+        'contact_details' => '596449134',
+        'decision_status' => 'Quotation Submitted',
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => null,
+        'notes' => '',
+        'additional_notes' => 'It is still under peoject review.'
     ]
 ];
 
@@ -523,25 +596,24 @@ foreach ($rows as $r) {
 
 /**
  * Matches an Excel row to an existing Nasir row in v4_pipeline without deleting any records.
- * Rule 1: Match by unique Quotation No. (excluding Manual/NA placeholders).
- * Rule 2: For Manual/blank Quotation No., match by Client + Date Received + Amount (with submission date fallback).
+ * Returns the full DB row associative array so we can detect field-level changes.
  */
-function findExistingNasirRow(PDO $pdo, array $r): ?int {
+function findExistingNasirRow(PDO $pdo, array $r): ?array {
     $qNo = trim((string)($r['quotation_no'] ?? ''));
     $qLower = strtolower($qNo);
     $placeholders = ['', 'manaual', 'manual', 'na', 'n/a', '-'];
 
     if (!in_array($qLower, $placeholders, true)) {
         $stmt = $pdo->prepare("
-            SELECT id FROM v4_pipeline
+            SELECT * FROM v4_pipeline
             WHERE LOWER(TRIM(sales_person)) = 'nasir'
               AND LOWER(TRIM(COALESCE(quotation_no, ''))) = LOWER(TRIM(?))
             ORDER BY id ASC LIMIT 1
         ");
         $stmt->execute([$qNo]);
-        $id = $stmt->fetchColumn();
-        if ($id !== false) {
-            return (int)$id;
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row) {
+            return $row;
         }
     }
 
@@ -552,7 +624,7 @@ function findExistingNasirRow(PDO $pdo, array $r): ?int {
 
     // Match manual/blank quotation rows by Client + Date Received + Total SAR
     $stmt = $pdo->prepare("
-        SELECT id FROM v4_pipeline
+        SELECT * FROM v4_pipeline
         WHERE LOWER(TRIM(sales_person)) = 'nasir'
           AND LOWER(TRIM(COALESCE(client, ''))) = LOWER(TRIM(?))
           AND COALESCE(date_received, '') = ?
@@ -560,14 +632,14 @@ function findExistingNasirRow(PDO $pdo, array $r): ?int {
         ORDER BY id ASC LIMIT 1
     ");
     $stmt->execute([$client, $dateRec, $totalSar]);
-    $id = $stmt->fetchColumn();
-    if ($id !== false) {
-        return (int)$id;
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row) {
+        return $row;
     }
 
-    // Fallback: match by Client + Date Received + Submission Date + Quotation No. (even if SAR changed)
+    // Fallback: match by Client + Date Received + Submission Date + Quotation No.
     $stmt = $pdo->prepare("
-        SELECT id FROM v4_pipeline
+        SELECT * FROM v4_pipeline
         WHERE LOWER(TRIM(sales_person)) = 'nasir'
           AND LOWER(TRIM(COALESCE(client, ''))) = LOWER(TRIM(?))
           AND COALESCE(date_received, '') = ?
@@ -576,11 +648,41 @@ function findExistingNasirRow(PDO $pdo, array $r): ?int {
         ORDER BY id ASC LIMIT 1
     ");
     $stmt->execute([$client, $dateRec, $subDate, $qNo]);
-    $id = $stmt->fetchColumn();
-    return ($id !== false) ? (int)$id : null;
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $row ?: null;
+}
+
+/**
+ * Compares DB row and Excel row across all 20 tracked fields.
+ * Returns array of changed field names (empty => 100% identical, skip).
+ */
+function computeRowDiffs(array $dbRow, array $excelRow): array {
+    $fields = [
+        'project_name', 'client', 'main_contractor', 'consultant',
+        'scope_of_work', 'date_received', 'submission_date', 'quotation_no',
+        'quotation_status', 'total_sar', 'expected_closing', 'quotation_valid_until',
+        'contact_person', 'contact_details', 'decision_status', 'missing_info',
+        'next_step', 'follow_up_date', 'notes', 'additional_notes'
+    ];
+    $diffs = [];
+    foreach ($fields as $f) {
+        if ($f === 'total_sar') {
+            if (abs(floatval($dbRow[$f] ?? 0) - floatval($excelRow[$f] ?? 0)) >= 0.01) {
+                $diffs[] = $f;
+            }
+        } else {
+            $dbVal = trim((string)($dbRow[$f] ?? ''));
+            $exVal = trim((string)($excelRow[$f] ?? ''));
+            if ($dbVal !== $exVal) {
+                $diffs[] = $f;
+            }
+        }
+    }
+    return $diffs;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['confirm'])) {
+    $applyUpdates = ($_SERVER['REQUEST_METHOD'] === 'POST') ? !empty($_POST['apply_updates']) : true;
     try {
         $pdo->beginTransaction();
 
@@ -607,32 +709,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['confirm'])) {
         ");
 
         foreach ($rows as $r) {
-            $existingId = findExistingNasirRow($pdo, $r);
-            if ($existingId !== null) {
-                $stmtUpdate->execute([
-                    $r['project_name'],
-                    $r['client'],
-                    $r['main_contractor'],
-                    $r['consultant'],
-                    $r['scope_of_work'],
-                    $r['date_received'],
-                    $r['submission_date'],
-                    $r['quotation_no'],
-                    $r['quotation_status'],
-                    $r['total_sar'],
-                    $r['expected_closing'],
-                    $r['quotation_valid_until'],
-                    $r['contact_person'],
-                    $r['contact_details'],
-                    $r['decision_status'],
-                    $r['missing_info'],
-                    $r['next_step'],
-                    $r['follow_up_date'],
-                    $r['notes'],
-                    $r['additional_notes'],
-                    $existingId
-                ]);
-                $updated++;
+            $existingRow = findExistingNasirRow($pdo, $r);
+            if ($existingRow !== null) {
+                $diffs = computeRowDiffs($existingRow, $r);
+                if (empty($diffs) || !$applyUpdates) {
+                    $skipped++;
+                } else {
+                    $stmtUpdate->execute([
+                        $r['project_name'],
+                        $r['client'],
+                        $r['main_contractor'],
+                        $r['consultant'],
+                        $r['scope_of_work'],
+                        $r['date_received'],
+                        $r['submission_date'],
+                        $r['quotation_no'],
+                        $r['quotation_status'],
+                        $r['total_sar'],
+                        $r['expected_closing'],
+                        $r['quotation_valid_until'],
+                        $r['contact_person'],
+                        $r['contact_details'],
+                        $r['decision_status'],
+                        $r['missing_info'],
+                        $r['next_step'],
+                        $r['follow_up_date'],
+                        $r['notes'],
+                        $r['additional_notes'],
+                        (int)$existingRow['id']
+                    ]);
+                    $updated++;
+                }
             } else {
                 $baseRowNo++;
                 $stmtInsert->execute([
@@ -665,39 +772,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['confirm'])) {
 
         $pdo->commit();
         $status = 'success';
-        $message = "Kamyabi! {$updated} existing records update ho gaye aur {$inserted} new records add ho gaye (bina kisi duplicate ya data deletion ke)!";
+        $message = "Kamyabi! {$inserted} new entries add ho gayin, {$updated} changed entries update ho gayin, aur {$skipped} unchanged purani entries ko bilkul touch nahi kia gaya!";
     } catch (Exception $e) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
         $status = 'error';
-        $message = "Database error during smart upsert: " . $e->getMessage();
+        $message = "Database error during diff sync: " . $e->getMessage();
     }
 }
 
 // Build Live Dry-Run Preview against current DB state
 $previewRows = [];
-$willUpdateCount = 0;
 $willInsertCount = 0;
-$wonCount = 0;
-$holdCount = 0;
-$subCount = 0;
-$blankCount = 0;
+$willUpdateCount = 0;
+$willSkipCount = 0;
 
 foreach ($rows as $r) {
-    $matchId = findExistingNasirRow($pdo, $r);
-    if ($matchId !== null) {
-        $willUpdateCount++;
-    } else {
+    $existingRow = findExistingNasirRow($pdo, $r);
+    if ($existingRow === null) {
         $willInsertCount++;
+        $r['_action'] = 'insert';
+        $r['_match_id'] = null;
+        $r['_diffs'] = [];
+    } else {
+        $diffs = computeRowDiffs($existingRow, $r);
+        if (empty($diffs)) {
+            $willSkipCount++;
+            $r['_action'] = 'skip';
+        } else {
+            $willUpdateCount++;
+            $r['_action'] = 'update';
+        }
+        $r['_match_id'] = (int)$existingRow['id'];
+        $r['_diffs'] = $diffs;
     }
-    $ds = trim((string)($r['decision_status'] ?? ''));
-    if ($ds === 'Won') $wonCount++;
-    elseif ($ds === 'On Hold') $holdCount++;
-    elseif ($ds === 'Quotation Submitted') $subCount++;
-    else $blankCount++;
-
-    $r['_match_id'] = $matchId;
     $previewRows[] = $r;
 }
 ?>
@@ -705,11 +814,11 @@ foreach ($rows as $r) {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>MVS - Zero-Duplicate Smart Upsert: Nasir Sales Pipeline</title>
+  <title>MVS - Diff-Only Smart Sync: Nasir Sales Pipeline (24 Records)</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background: #F8FAFC; color: #0F172A; padding: 30px 20px; }
-    .card { max-width: 1260px; margin: 0 auto; background: #fff; border-radius: 12px; border: 1px solid #E2E8F0; padding: 32px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+    .card { max-width: 1280px; margin: 0 auto; background: #fff; border-radius: 12px; border: 1px solid #E2E8F0; padding: 32px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
     h1 { font-size: 1.45rem; color: #0F172A; margin-bottom: 6px; font-weight: 800; }
     p { color: #64748B; font-size: 0.92rem; margin-bottom: 16px; }
     .safety-note { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 0.86rem; line-height: 1.5; }
@@ -717,6 +826,7 @@ foreach ($rows as $r) {
     .stats-bar strong { color: #0284C7; }
     .alert-success { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; font-weight: 600; }
     .alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; font-weight: 600; }
+    .checkbox-wrap { margin-bottom: 16px; background: #FFFBEB; border: 1px solid #FDE68A; padding: 10px 14px; border-radius: 8px; font-size: 0.87rem; color: #92400E; }
     .btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 12px 24px; border-radius: 8px; cursor: pointer; text-decoration: none; border: none; font-size: 0.95rem; }
     .btn-primary { background: #10B981; color: #fff; }
     .btn-primary:hover { background: #059669; }
@@ -730,25 +840,27 @@ foreach ($rows as $r) {
     .badge-hold { background: #FEF3C7; color: #B45309; }
     .badge-sub { background: #E0F2FE; color: #0369A1; }
     .badge-blank { background: #F1F5F9; color: #64748B; border: 1px dashed #CBD5E1; }
-    .badge-action-update { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
     .badge-action-insert { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .badge-action-update { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+    .badge-action-skip { background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; }
+    .diff-tags { display: block; margin-top: 4px; font-size: 0.72rem; color: #B45309; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Zero-Duplicate Smart Upsert: Nasir Sales Pipeline (21 Records)</h1>
-    <p>Sales Person: <strong>Nasir</strong> | Source File: <code>MVS PipeLines Tracking Nasir new.xlsx</code></p>
+    <h1>Diff-Only Smart Sync: Nasir Sales Pipeline (24 Records)</h1>
+    <p>Sales Person: <strong>Nasir</strong> | Source File: <code>MVS PipeLines Tracking (1) (1).xlsx</code></p>
 
     <div class="safety-note">
-      <strong>Safe Sync Strategy (No Delete / No Duplicates):</strong> Ye tool database se koi record delete nahi karta. Existing records ko Quotation No. (aur Manual quotes par Client + Date + Amount) se match karke <strong>in-place UPDATE</strong> karega, aur sirf naye records ko <strong>INSERT</strong> karega. Wael aur baqi reps ka data 100% untouched rahega.
+      <strong>100% Safe Diff-Only Sync:</strong> Koi purana record delete nahi hoga, aur jo <strong><?= $willSkipCount ?> purane records</strong> bilkul unchanged hain unhe database mein bilkul touch nahi kia jayega (SKIP). Sirf naye records (<strong><?= $willInsertCount ?></strong>) insert honge aur agar kisi purane record ke notes/follow-up mein change aya hai (<strong><?= $willUpdateCount ?></strong>) to aapki marzi se sirf woi update honge. Baqi users (Wael, etc.) 100% untouched rahenge.
     </div>
 
     <div class="stats-bar">
       <div>Total Excel Rows: <strong><?= count($rows) ?></strong></div>
-      <div>Will Update Existing: <strong style="color:#B45309;"><?= $willUpdateCount ?></strong></div>
-      <div>Will Insert New: <strong style="color:#059669;"><?= $willInsertCount ?></strong></div>
+      <div>New Inserts: <strong style="color:#059669;"><?= $willInsertCount ?></strong></div>
+      <div>Changed Updates: <strong style="color:#B45309;"><?= $willUpdateCount ?></strong></div>
+      <div>Unchanged (Skipped): <strong style="color:#64748B;"><?= $willSkipCount ?></strong></div>
       <div>Total Pipeline Value: <strong><?= number_format($totalPipelineVal, 2) ?> SAR</strong></div>
-      <div>Breakdown: <strong style="color:#059669;"><?= $wonCount ?> Won</strong> · <strong style="color:#0369A1;"><?= $subCount ?> Submitted</strong> · <strong style="color:#B45309;"><?= $holdCount ?> On Hold</strong> · <strong style="color:#64748B;"><?= $blankCount ?> Blank</strong></div>
     </div>
 
     <?php if ($status === 'success'): ?>
@@ -762,11 +874,17 @@ foreach ($rows as $r) {
     <?php endif; ?>
 
     <form method="POST">
-      <button type="submit" class="btn btn-primary">&#10003; Run Safe Smart Upsert (<?= $willUpdateCount ?> Updates, <?= $willInsertCount ?> New Inserts)</button>
+      <div class="checkbox-wrap">
+        <label style="cursor:pointer; font-weight:600;">
+          <input type="checkbox" name="apply_updates" value="1" checked>
+          Also apply updates to the <?= $willUpdateCount ?> changed existing rows (uncheck if you want ONLY the <?= $willInsertCount ?> new entries inserted)
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary">&#10003; Run Smart Sync (<?= $willInsertCount ?> New, <?= $willUpdateCount ?> Updates, <?= $willSkipCount ?> Skipped)</button>
       <a href="sales_portal.php" class="btn btn-secondary">&larr; Go to Sales Portal</a>
     </form>
 
-    <h3 style="margin-top: 26px; font-size: 1rem; color: #1E293B;">Live Dry-Run Preview (Before Running):</h3>
+    <h3 style="margin-top: 26px; font-size: 1rem; color: #1E293B;">Live Dry-Run Preview (Current Database Comparison):</h3>
     <table>
       <thead>
         <tr>
@@ -787,10 +905,13 @@ foreach ($rows as $r) {
           <tr>
             <td><?= $r['excel_no'] ?></td>
             <td>
-              <?php if ($r['_match_id'] !== null): ?>
-                <span class="badge badge-action-update">UPDATE (#<?= (int)$r['_match_id'] ?>)</span>
-              <?php else: ?>
+              <?php if ($r['_action'] === 'insert'): ?>
                 <span class="badge badge-action-insert">NEW INSERT</span>
+              <?php elseif ($r['_action'] === 'update'): ?>
+                <span class="badge badge-action-update">UPDATE (#<?= (int)$r['_match_id'] ?>)</span>
+                <span class="diff-tags">Changed: <?= htmlspecialchars(implode(', ', $r['_diffs'])) ?></span>
+              <?php else: ?>
+                <span class="badge badge-action-skip">UNCHANGED (SKIP)</span>
               <?php endif; ?>
             </td>
             <td>
