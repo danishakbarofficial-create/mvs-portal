@@ -343,9 +343,9 @@ $rows = [
         'decision_status' => null,
         'missing_info' => '',
         'next_step' => '',
-        'follow_up_date' => '2026-12-26',
-        'notes' => 'As per the feedback received from MME, the tools are still under review and all management is in china they will be back by next week.',
-        'additional_notes' => 'Its still under review with the project team.'
+        'follow_up_date' => '2026-12-13',
+        'notes' => 'MME procurement feedback our prices are higher but I am chasing them if they will confirm a Po. We  will see additional discount on this. I will meet them today.',
+        'additional_notes' => 'MME procurement feedback our prices are higher but I am chasing them if they will confirm a Po. We  will see additional discount on this. I will meet them today.'
     ],
     [
         'excel_no' => 15,
@@ -391,7 +391,7 @@ $rows = [
         'decision_status' => 'Quotation Submitted',
         'missing_info' => '',
         'next_step' => '',
-        'follow_up_date' => '2026-12-02',
+        'follow_up_date' => '2026-12-15',
         'notes' => '',
         'additional_notes' => 'Its still under review. I am following up with them.'
     ],
@@ -523,7 +523,7 @@ $rows = [
         'main_contractor' => 'Business Circle',
         'consultant' => 'NA',
         'scope_of_work' => 'OTDR ONA 800 A & MTS  accesseries',
-        'date_received' => '2023-10-12',
+        'date_received' => '2026-10-12',
         'submission_date' => '2026-10-18',
         'quotation_no' => '1967',
         'quotation_status' => 'Approved',
@@ -547,8 +547,8 @@ $rows = [
         'main_contractor' => 'EEC Emaar Executive',
         'consultant' => 'NA',
         'scope_of_work' => 'Out Door Fan Motor',
-        'date_received' => '2023-12-01',
-        'submission_date' => '2023-12-02',
+        'date_received' => '2026-12-01',
+        'submission_date' => '2026-12-02',
         'quotation_no' => '2070',
         'quotation_status' => null,
         'total_sar' => 11672.50,
@@ -571,8 +571,8 @@ $rows = [
         'main_contractor' => 'EEC Emaar Executive',
         'consultant' => 'NA',
         'scope_of_work' => 'Fiber Testing Supervision',
-        'date_received' => '2023-12-02',
-        'submission_date' => '2023-12-03',
+        'date_received' => '2026-12-02',
+        'submission_date' => '2026-12-03',
         'quotation_no' => '2075',
         'quotation_status' => null,
         'total_sar' => 8050.00,
@@ -580,10 +580,58 @@ $rows = [
         'quotation_valid_until' => null,
         'contact_person' => 'Mr. Parwez',
         'contact_details' => '596449134',
+        'decision_status' => 'Won',
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => '2026-12-14',
+        'notes' => '',
+        'additional_notes' => ''
+    ],
+    [
+        'excel_no' => 25,
+        'sales_person' => 'Nasir',
+        'project_name' => 'Seven',
+        'client' => 'EEC Emaar Executive',
+        'main_contractor' => 'EEC Emaar Executive',
+        'consultant' => 'NA',
+        'scope_of_work' => 'Consumables Items Cable Srew Bolts Lugs',
+        'date_received' => '2026-12-06',
+        'submission_date' => '2026-12-08',
+        'quotation_no' => '2092',
+        'quotation_status' => null,
+        'total_sar' => 4782.88,
+        'expected_closing' => null,
+        'quotation_valid_until' => null,
+        'contact_person' => 'Mr. Parwez',
+        'contact_details' => '596449134',
         'decision_status' => 'Quotation Submitted',
         'missing_info' => '',
         'next_step' => '',
-        'follow_up_date' => null,
+        'follow_up_date' => '2026-12-14',
+        'notes' => '',
+        'additional_notes' => 'It is still under peoject review.'
+    ],
+    [
+        'excel_no' => 26,
+        'sales_person' => 'Nasir',
+        'project_name' => 'Seven',
+        'client' => 'EEC Emaar Executive',
+        'main_contractor' => 'EEC Emaar Executive',
+        'consultant' => 'NA',
+        'scope_of_work' => 'Consumables Items Cable Srew Bolts Lugs electrical tapes',
+        'date_received' => '2026-12-06',
+        'submission_date' => '2026-12-08',
+        'quotation_no' => '2093',
+        'quotation_status' => null,
+        'total_sar' => 15901.09,
+        'expected_closing' => null,
+        'quotation_valid_until' => null,
+        'contact_person' => 'Mr. Parwez',
+        'contact_details' => '596449134',
+        'decision_status' => 'Quotation Submitted',
+        'missing_info' => '',
+        'next_step' => '',
+        'follow_up_date' => '2026-12-14',
         'notes' => '',
         'additional_notes' => 'It is still under peoject review.'
     ]
@@ -814,7 +862,7 @@ foreach ($rows as $r) {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>MVS - Diff-Only Smart Sync: Nasir Sales Pipeline (24 Records)</title>
+  <title>MVS - Diff-Only Smart Sync: Nasir Sales Pipeline (26 Records)</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background: #F8FAFC; color: #0F172A; padding: 30px 20px; }
@@ -848,8 +896,8 @@ foreach ($rows as $r) {
 </head>
 <body>
   <div class="card">
-    <h1>Diff-Only Smart Sync: Nasir Sales Pipeline (24 Records)</h1>
-    <p>Sales Person: <strong>Nasir</strong> | Source File: <code>MVS PipeLines Tracking (1) (1).xlsx</code></p>
+    <h1>Diff-Only Smart Sync: Nasir Sales Pipeline (26 Records)</h1>
+    <p>Sales Person: <strong>Nasir</strong> | Source File: <code>MVS PipeLines Tracking (1) (1) (1).xlsx</code></p>
 
     <div class="safety-note">
       <strong>100% Safe Diff-Only Sync:</strong> Koi purana record delete nahi hoga, aur jo <strong><?= $willSkipCount ?> purane records</strong> bilkul unchanged hain unhe database mein bilkul touch nahi kia jayega (SKIP). Sirf naye records (<strong><?= $willInsertCount ?></strong>) insert honge aur agar kisi purane record ke notes/follow-up mein change aya hai (<strong><?= $willUpdateCount ?></strong>) to aapki marzi se sirf woi update honge. Baqi users (Wael, etc.) 100% untouched rahenge.
